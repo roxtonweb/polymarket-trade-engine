@@ -2,3 +2,5 @@
 *.state.json
 logs/
 node_modules/
+state/
+*.tsbuildinfo
