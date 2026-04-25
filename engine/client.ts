@@ -306,7 +306,7 @@ export class PolymarketEarlyBirdClient implements EarlyBirdClient {
   private readonly _host = "https://clob.polymarket.com";
   private readonly _signer: Wallet;
   private readonly _funder: string | undefined;
-  private readonly _builderConfig: BuilderConfig;
+  private readonly _builderConfig: BuilderConfig | undefined;
 
   constructor() {
     const privateKey = Env.get("PRIVATE_KEY");
@@ -320,19 +320,15 @@ export class PolymarketEarlyBirdClient implements EarlyBirdClient {
     const builderSecret = Env.get("BUILDER_SECRET");
     const builderPassphrase = Env.get("BUILDER_PASSPHRASE");
 
-    if (!builderKey || !builderSecret || !builderPassphrase) {
-      throw new Error(
-        "BUILDER_KEY, BUILDER_SECRET, BUILDER_PASSPHRASE env vars must be set",
-      );
+    if (builderKey && builderSecret && builderPassphrase) {
+      this._builderConfig = new BuilderConfig({
+        localBuilderCreds: {
+          key: builderKey,
+          secret: builderSecret,
+          passphrase: builderPassphrase,
+        },
+      });
     }
-
-    this._builderConfig = new BuilderConfig({
-      localBuilderCreds: {
-        key: builderKey,
-        secret: builderSecret,
-        passphrase: builderPassphrase,
-      },
-    });
 
     this._signer = new Wallet(privateKey);
   }
